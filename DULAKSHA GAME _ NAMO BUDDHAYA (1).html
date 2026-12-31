@@ -1,0 +1,933 @@
+<!doctype html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>DULAKSHA GAME | NAMO BUDDHAYA</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;700&family=Inter:wght@400;600;700;800&display=swap');
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07120e;color:#fff;font-family:Inter,'Noto Sans Sinhala',sans-serif;touch-action:none}
+canvas{display:block}
+#game{position:fixed;inset:0}
+#hud{position:fixed;inset:0;pointer-events:none}
+.top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.brand,.mission,.smallbtn,.panel{background:rgba(9,19,15,.82);border:1px solid rgba(255,224,150,.32);backdrop-filter:blur(10px);box-shadow:0 8px 28px rgba(0,0,0,.5)}
+.brand{padding:9px 14px;border-radius:14px;font-weight:800;letter-spacing:.5px;color:#f5d88f}
+.brand small{display:block;color:#fff9;font-size:10px;font-weight:500;letter-spacing:1.5px}
+.mission{position:absolute;top:74px;left:12px;padding:10px 14px;border-radius:13px;max-width:min(74vw,430px)}
+.mission b{display:block;font-size:14px;color:#ffe4a3}
+.mission span{font-size:11.5px;color:#e6e6de;line-height:1.45;display:block;margin-top:2px}
+.actions{display:flex;gap:7px;pointer-events:auto}
+.smallbtn{width:42px;height:42px;border-radius:12px;color:white;font-size:16px;cursor:pointer}
+#progress{position:absolute;top:74px;right:12px;background:rgba(9,19,15,.85);border:1px solid rgba(255,224,150,.32);border-radius:12px;padding:8px 12px;font-size:12px;backdrop-filter:blur(8px)}
+#controls{position:absolute;left:0;right:0;bottom:20px;height:180px;pointer-events:none}
+#stick{position:absolute;left:22px;bottom:8px;width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.45);pointer-events:auto;touch-action:none}
+#knob{position:absolute;width:54px;height:54px;border-radius:50%;background:rgba(255,232,175,.9);left:35px;top:35px;box-shadow:0 3px 14px rgba(0,0,0,.5)}
+.btn{position:absolute;pointer-events:auto;border:1px solid rgba(255,255,255,.5);border-radius:50%;background:rgba(18,28,22,.85);color:#fff;font-weight:700;touch-action:none;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.42)}
+#run{right:22px;bottom:8px;width:82px;height:82px;background:linear-gradient(145deg,#e5a93c,#c48322);color:#201404}
+#interact{right:116px;bottom:8px;width:72px;height:72px}
+#offer{right:200px;bottom:14px;width:62px;height:62px}
+#hint{position:absolute;bottom:192px;left:50%;transform:translateX(-50%);font-size:11px;color:#fff;background:rgba(7,18,13,.82);padding:6px 13px;border-radius:20px;white-space:nowrap;border:1px solid rgba(255,255,255,.16)}
+#intro{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at top,#1d3828,#07110d)}
+.introbox{width:min(580px,100%);max-height:94vh;overflow:auto;border:1px solid rgba(235,198,118,.52);background:linear-gradient(145deg,#11261c,#07130f);border-radius:22px;padding:24px;text-align:center;box-shadow:0 20px 70px rgba(0,0,0,.75)}
+.logo{font-size:12px;letter-spacing:3px;color:#e4c887;font-weight:800}
+.namob{font-family:'Noto Sans Sinhala',sans-serif;font-size:clamp(30px,8vw,46px);font-weight:700;color:#ffe6ad;margin:8px 0 2px;text-shadow:0 3px 20px rgba(217,154,50,.5)}
+.sub{letter-spacing:3px;color:#c8b58b;font-size:11px;margin-bottom:14px}
+.stepbox{text-align:left;background:rgba(255,255,255,.04);border:1px solid rgba(255,224,150,.18);border-radius:14px;padding:14px;margin-top:10px}
+.stepbox h3{margin:0 0 8px;color:#f5d88f;font-size:16px}
+.stepbox p{font-size:13px;line-height:1.85;color:#e8e4d8;margin:0 0 10px}
+.sitecard{background:rgba(0,0,0,.28);border-left:3px solid #e2a83b;padding:8px 11px;border-radius:8px;margin-bottom:8px}
+.sitecard b{color:#ffe29e;display:block;font-size:13px}
+.sitecard span{font-size:12px;color:#dcd8cc;line-height:1.65;display:block}
+.introbox label{display:block;text-align:left;font-size:12px;color:#e4d5b4;margin:12px 0 5px}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:#07130f;color:white;font:inherit}
+.special-msg{margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(235,176,72,.18);border:1px solid rgba(245,216,143,.6);color:#ffe7ad;font-size:13px;font-weight:700;display:none;text-align:center}
+.primary{width:100%;padding:14px;border:0;border-radius:12px;background:linear-gradient(145deg,#ebb048,#cf8f2a);color:#201608;font-weight:800;font-size:15px;margin-top:14px;cursor:pointer}
+.secondary{width:100%;padding:11px;border:1px solid rgba(235,198,118,.45);border-radius:12px;background:transparent;color:#ffe29e;font-weight:700;font-size:13px;margin-top:8px;cursor:pointer}
+.note{font-size:10.5px;color:#bcb5a5;line-height:1.6;margin-top:12px}
+#info,#mapbox,#pausebox,#endbox{display:none;position:fixed;z-index:4;inset:0;background:rgba(0,0,0,.72);align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(4px)}
+.panel{pointer-events:auto;width:min(600px,100%);max-height:88vh;overflow:auto;border-radius:18px;padding:22px;background:#102019f9}
+.panel h2{color:#f0d59b;margin:0 0 10px;font-size:20px}
+.panel p{font-size:13.5px;line-height:1.9;color:#e9e5d9;white-space:pre-line}
+.panel button{padding:10px 16px;border:0;border-radius:9px;background:#dba13f;color:#201608;font-weight:700;margin:10px 5px 0 0;cursor:pointer}
+.creator-banner{background:linear-gradient(135deg,rgba(235,176,72,.22),rgba(31,77,38,.35));border:1px solid rgba(245,216,143,.55);border-radius:14px;padding:14px;margin-bottom:14px;text-align:center}
+.creator-banner .big{font-size:18px;font-weight:800;color:#ffe4a3;letter-spacing:1px}
+.summary-item{background:rgba(0,0,0,.28);border-left:3px solid #e5b34c;padding:9px 12px;border-radius:8px;margin-bottom:9px}
+.summary-item b{color:#ffe39e;display:block;font-size:13.5px}
+.summary-item span{color:#e5e1d5;font-size:12.5px;line-height:1.75;display:block;margin-top:2px}
+#mapcanvas{width:100%;height:290px;background:#e4d5af;border-radius:12px;border:2px solid #b39258}
+@media(min-width:700px){#stick{width:142px;height:142px}#knob{left:42px;top:42px}#controls{bottom:26px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud">
+ <div class="top">
+  <div class="brand">DULAKSHA GAME<small>THE SACRED JOURNEY</small></div>
+  <div class="actions">
+   <button class="smallbtn" id="soundbtn" title="Sound">🔊</button>
+   <button class="smallbtn" id="mapbtn" title="Map">⌖</button>
+   <button class="smallbtn" id="finishbtn" title="Finish & Summary">🏁</button>
+   <button class="smallbtn" id="pausebtn" title="Pause">Ⅱ</button>
+  </div>
+ </div>
+ <div class="mission">
+  <b id="missionTitle">දඹදිව මහා වන්දනා ගමන</b>
+  <span id="missionSub">දිගු මාර්ගය ඔස්සේ ගොස් සියලු ස්ථාන හා මල් ලෑලි ගවේෂණය කරන්න</span>
+ </div>
+ <div id="progress">මල්: <b id="flowers">0</b> · ස්ථාන: <b id="places">0/12</b></div>
+ <div id="controls">
+  <div id="hint">ජොයිස්ටික්: ගමන් · මල් අසල නැමී කඩයි · මල් බොත්තම: ලෑල්ලේ පූජා කරයි</div>
+  <div id="stick"><div id="knob"></div></div>
+  <button class="btn" id="offer">මල්</button>
+  <button class="btn" id="interact">විස්තර</button>
+  <button class="btn" id="run">දුවන්න</button>
+ </div>
+</div>
+
+<div id="intro">
+ <div class="introbox">
+  <div class="logo">DULAKSHA GAME PRESENTS</div>
+  <div class="namob">නමෝ බුද්ධාය</div>
+  <div class="sub">CREATED BY DULAKSHA</div>
+
+  <div id="step1" class="stepbox">
+   <h3>1. ක්‍රීඩාව ගැන විස්තරය</h3>
+   <p>මෙය ළමයින්ට බෞද්ධ ඉතිහාසය, පූජනීය ස්ථාන සහ සම්ප්‍රදායික කතා පුවත් ඉගෙන ගත හැකි දීර්ඝ ත්‍රිමාණ (3D) වන්දනා ගමන් ක්‍රීඩාවකි. එක් ස්ථානයක සිට ඊළඟ ස්ථානයට විශාල දුරක් ගමන් කළ යුතුය.</p>
+   <p>මල් අසලට ගිය විට චරිතය නැමී මල් කඩා ගනී. සෑම ස්ථානයක් අසලම ඇති <b>මල් ලෑල්ල</b> මත මල් පූජා කළ හැක. ස්ථාන ළඟට යද්දිම විස්තර පෙන්වන අතර, මුවන් ළඟට යද්දි මුවන් ඉවතට දුවයි.</p>
+   <button class="primary" id="toStep2">ඊළඟට: ස්ථාන හා බුදුරජාණන් වහන්සේගේ වැදගත්කම →</button>
+  </div>
+
+  <div id="step2" class="stepbox" style="display:none">
+   <h3>2. මෙම ස්ථාන බුදුරජාණන් වහන්සේට වැදගත් වන්නේ ඇයි?</h3>
+   <div class="sitecard"><b>ලුම්බිණිය (උපන් ස්ථානය)</b><span>සිද්ධාර්ථ ගෞතම කුමරුන් උපත ලැබූ ස්ථානයයි. මහාමායා දේවිය හා පූජනීය පොකුණ සම්ප්‍රදාය හා බැඳේ.</span></div>
+   <div class="sitecard"><b>කපිලවස්තුව</b><span>සිද්ධාර්ථ කුමරුන්ගේ රාජකීය ජීවිතය සහ ශාක්‍ය වංශයේ ඉතිහාසය හා සම්බන්ධ නගරයයි.</span></div>
+   <div class="sitecard"><b>බුද්ධගයාව (බුද්ධත්වය)</b><span>බුදුරජාණන් වහන්සේ මාර බලවේග පරාජය කර සම්මා සම්බුද්ධත්වයට පත්වූ ශ්‍රී මහා බෝධි භූමියයි.</span></div>
+   <div class="sitecard"><b>සාරානාත් / ඉසිපතන මිගදාය</b><span>පස්වග මහණුන්ට ප්‍රථම ධර්ම දේශනාව වදාළ ස්ථානයයි. මුවන් සැරිසැරූ මිගදාය ලෙස ප්‍රකටය.</span></div>
+   <div class="sitecard"><b>රජගහ නුවර / වේළුවනාරාමය</b><span>ප්‍රථම විහාර පූජාව වූ වේළුවනාරාමය පිහිටි ඓතිහාසික නගරයයි.</span></div>
+   <div class="sitecard"><b>ගිජුකුළු පර්වතය, ගැල් පන්සීය කළු ගලේ එරුණ සම්ප්‍රදායික කතාව හා දේවදත්ත කතා</b><span>උස් ගල් පර්වත භූමිය, බුදුරජාණන් වහන්සේගේ අධිෂ්ඨානයෙන් ගැල් පන්සීය කළු ගලේ එරුණ බව කියන සම්ප්‍රදායික කතා පුවත සහ දේවදත්ත තෙරුන් හා බැඳුණු සම්ප්‍රදායික විස්තර මෙහි සඳහන් වේ.</span></div>
+   <div class="sitecard"><b>විශාලා මහනුවර, සැවත් නුවර, කුෂිනගර් හා රාමභාර් ස්තූපය</b><span>ජේතවනාරාමය, පිරිනිවන් පෑ කුෂිනගර් සහ ආදාහන ස්ථානය වන රාමභාර් ස්තූපය බුද්ධ චරිතයේ අවසන් අදියර සිහිපත් කරයි.</span></div>
+   <button class="primary" id="toStep3">ඊළඟට: විස්තර ඇතුළත් කරන්න →</button>
+   <button class="secondary" id="backToStep1">← ආපසු</button>
+  </div>
+
+  <div id="step3" class="stepbox" style="display:none">
+   <h3>3. වන්දනාකරුගේ තොරතුරු</h3>
+   <label>භාෂාව / Language</label>
+   <select id="lang"><option value="si">සිංහල</option><option value="en">English</option><option value="ta">தமிழ்</option></select>
+   <label>ඔබගේ නම / Player name</label>
+   <input id="player" maxlength="22" placeholder="නම ඇතුළත් කරන්න">
+   <label>විශේෂ අමුත්තන්ගේ කේතය හෝ නම / Guest code or name</label>
+   <input id="guestcode" type="text" maxlength="30" placeholder="කේතය හෝ නම ඇතුළත් කර Enter ඔබන්න">
+   <div id="specialWelcome" class="special-msg"></div>
+   <button class="primary" id="start">වන්දනා ගමන ආරම්භ කරන්න</button>
+   <button class="secondary" id="backToStep2">← ආපසු</button>
+  </div>
+ </div>
+</div>
+
+<div id="info"><div class="panel"><h2 id="infotitle"></h2><p id="infotext"></p><button id="closeinfo">ගමන දිගටම කරගෙන යන්න</button></div></div>
+<div id="mapbox"><div class="panel"><h2 id="maptitle">වන්දනා සිතියම</h2><canvas id="mapcanvas" width="600" height="300"></canvas><p id="mapdesc"></p><button id="closemap">ආපසු</button></div></div>
+<div id="pausebox"><div class="panel"><h2>ගමන නවතා ඇත</h2><p>ඔබගේ වන්දනා ගමන දිගටම කරගෙන යාමට නැවත ආරම්භ කරන්න.</p><button id="resume">නැවත ආරම්භ කරන්න</button></div></div>
+
+<div id="endbox">
+ <div class="panel">
+  <div class="creator-banner">
+   <div class="big">වන්දනා ගමන අවසන් — DULAKSHA GAME</div>
+   <div style="font-size:12.5px;color:#f4e4bc;margin-top:4px">නිර්මාණය: <b>දුලක්ෂ (DULAKSHA)</b></div>
+  </div>
+  <h2>දඹදිව පූජනීය ස්ථාන පිළිබඳ සම්පූර්ණ විස්තරය</h2>
+  <p id="endPlayerLine"></p>
+  <div id="endSummaryList"></div>
+  <button id="restartGame">නැවත මුල සිට ආරම්භ කරන්න</button>
+  <button id="closeEnd">ගමනට ආපසු යන්න</button>
+ </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const $=id=>document.getElementById(id);
+let lang='si',player='Pilgrim',flowers=0,visited=new Set(),autoShown=new Set(),soundOn=true;
+let paused=true,move={x:0,y:0},running=false,walkTime=0,pickAnim=0,glbModel=null;
+const colliders=[];
+const offeringTables=[];
+
+// Special guest labels/codes (no personal phone numbers)
+const specialGuests = {
+  'guest-shamika': 'Shamika',
+  'guest-malmi': 'malmi',
+  'guest-samadhi': 'samadhi',
+  'guest-nisali': 'nisali samadhi',
+  'guest-upeksha': 'upeksha',
+  'guest-ishara': 'ishara',
+  'guest-amasha': 'amasha',
+  'guest-sulochana': 'sulochana',
+  'guest-punchi': 'samadhige punchi',
+  'guest-samantha': 'samantha'
+};
+
+let audioCtx=null;
+function ensureAudio(){
+  if(!soundOn)return null;
+  if(!audioCtx){
+    const Ctx=window.AudioContext||window.webkitAudioContext;
+    if(Ctx)audioCtx=new Ctx();
+  }
+  if(audioCtx && audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
+  return audioCtx;
+}
+function playTone(f1,f2,dur,type='sine',vol=0.05){
+  const ctx=ensureAudio();if(!ctx)return;
+  const o=ctx.createOscillator(),g=ctx.createGain();
+  o.type=type;o.frequency.setValueAtTime(f1,ctx.currentTime);
+  o.frequency.exponentialRampToValueAtTime(Math.max(40,f2),ctx.currentTime+dur);
+  g.gain.setValueAtTime(vol,ctx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+dur);
+  o.connect(g);g.connect(ctx.destination);
+  o.start();o.stop(ctx.currentTime+dur);
+}
+
+const curvePts=[
+  new THREE.Vector3(0,0,12),
+  new THREE.Vector3(-8,0,-40),
+  new THREE.Vector3(-12,0,-95),
+  new THREE.Vector3(12,0,-155),
+  new THREE.Vector3(16,0,-215),
+  new THREE.Vector3(-14,0,-285),
+  new THREE.Vector3(-18,0,-355),
+  new THREE.Vector3(10,0,-425),
+  new THREE.Vector3(14,1.5,-485),
+  new THREE.Vector3(12,7.2,-535),
+  new THREE.Vector3(4,0.8,-590),
+  new THREE.Vector3(-12,0,-650),
+  new THREE.Vector3(10,0,-720),
+  new THREE.Vector3(-8,0,-790),
+  new THREE.Vector3(-4,0,-860),
+  new THREE.Vector3(0,0,-930),
+  new THREE.Vector3(0,0,-990)
+];
+const curve=new THREE.CatmullRomCurve3(curvePts);
+
+function getTerrainHeight(x,z){
+  const dz=z-(-535);
+  const dx=x-12;
+  const dist=Math.hypot(dx*0.75,dz*0.42);
+  if(dist<50){
+    const factor=Math.cos((dist/50)*(Math.PI/2));
+    return Math.max(0,factor*factor*7.4);
+  }
+  return 0;
+}
+
+const sites=[
+ {
+  x:-12,z:-95,tx:-7.5,tz:-88,kind:'pond',
+  name:{si:'ලුම්බිණිය – උපන් ස්ථානය හා මහාමායා දේවී පොකුණ',en:'Lumbini – Birthplace & Pond',ta:'லும்பினி'},
+  desc:{si:
+`සිද්ධාර්ථ ගෞතම බෝධිසත්වයන් වහන්සේ උපත ලැබූ පූජනීය භූමිය ලුම්බිණියයි.
+• මහාමායා දේවිය නාපු පූජනීය පොකුණ: සම්ප්‍රදාය අනුව මහාමායා දේවිය ස්නානය කළ පූජනීය පොකුණ මෙහි පිහිටා ඇත.
+• අශෝක ස්ථම්භය: සිද්ධාර්ථ උපත සිහිපත් කරන ඓතිහාසික ශිලා ස්තම්භය මෙහි දැකගත හැක.
+අසල ඇති මල් ලෑල්ල මත මල් පූජා කරන්න.`}
+ },
+ {
+  x:15,z:-180,tx:10.5,tz:-173,kind:'ruins',
+  name:{si:'කපිලවස්තුව – ශාක්‍ය රාජධානිය',en:'Kapilavastu',ta:'கபிலவஸ்து'},
+  desc:{si:
+`සිද්ධාර්ථ ගෞතම කුමරුන්ගේ රාජකීය ජීවිතය සහ ශාක්‍ය වංශයේ ඉතිහාසය හා බැඳුණු පුරාවිද්‍යාත්මක නගරය කපිලවස්තුවයි.
+• පැරණි ප්‍රාකාර හා ගඩොල් නටබුන් මෙහි පැරණි රාජධානියේ ඓතිහාසික ස්වභාවය පෙන්වයි.`}
+ },
+ {
+  x:16,z:-250,tx:11.2,tz:-242,kind:'bodhi',
+  name:{si:'බුද්ධගයාව – මාර පරාජය හා බුද්ධත්වය',en:'Bodh Gaya – Enlightenment',ta:'புத்தகயா'},
+  desc:{si:
+`සිද්ධාර්ථ තාපසයන් වහන්සේ මාර බලවේග පරාජය කර සම්මා සම්බුද්ධත්වයට පත්වූ ශ්‍රී මහා බෝධි භූමිය බුද්ධගයාවයි.
+• බෝධි මූලයේ වැඩ හිඳිමින් කෙලෙස් මාරයා හා මාර බලවේග පරාජය කර චතුරාර්ය සත්‍යය අවබෝධ කරගත් බව බෞද්ධ ඉතිහාසයේ සඳහන් වේ.
+අසල මල් ලෑල්ල මත මල් පූජා කරන්න.`}
+ },
+ {
+  x:-18,z:-355,tx:-13.2,tz:-347,kind:'stupa',
+  name:{si:'සාරානාත් (ඉසිපතන මිගදාය) – ධම්මෙඛ ස්තූපය',en:'Sarnath – Dhamek Stupa',ta:'சாரநாத்'},
+  desc:{si:
+`බුදුරජාණන් වහන්සේ පස්වග මහණුන්ට ප්‍රථම ධර්ම දේශනාව (ධම්මචක්කප්පවත්තන සූත්‍රය) වදාළ ස්ථානය සාරානාත් ඉසිපතන මිගදායයි.
+• ධම්මෙඛ ස්තූපය මෙහි ප්‍රධාන ස්මාරකය වන අතර, අවට මිගදායේ මුවන් දැකගත හැක.`}
+ },
+ {
+  x:10,z:-425,tx:5.5,tz:-417,kind:'grove',
+  name:{si:'රජගහ නුවර – වේළුවනාරාමය',en:'Rajgir – Veluvana',ta:'ராஜ்கிர்'},
+  desc:{si:
+`මගධ රාජධානියේ අගනුවර වූ රජගහ නුවර පිහිටි වේළුවනාරාමය, බිම්බිසාර රජු විසින් බුදුරජාණන් වහන්සේ ප්‍රමුඛ මහා සංඝරත්නයට පූජා කළ ප්‍රථම ආරාමයයි.`}
+ },
+ {
+  x:12,z:-535,tx:8.2,tz:-528,kind:'rock',
+  name:{si:'ගිජුකුළු පර්වතය – විශාල ගල් පර්වතය',en:'Vulture Peak – Rock Crag',ta:'கழுகு மலை'},
+  desc:{si:
+`ගිජුකුළු පර්වතය යනු පන්සලක් නොව, උස් වූ විශාල ගල් පර්වත භූමියකි.
+• බෞද්ධ සාහිත්‍යයේ සඳහන් සම්ප්‍රදායකට අනුව දේවදත්ත තෙරුන් බුදුරජාණන් වහන්සේට හානි කිරීමට ගල් පෙරළූ අවස්ථාවේ ගල් කැඩී ගොස් කිසිදු අනතුරක් නොවූ බව කියැවේ. (මෙය සම්ප්‍රදායික කතා පුවතකි.)`}
+ },
+ {
+  x:6,z:-595,tx:9.8,tz:-588,kind:'carts_rock',
+  name:{si:'ගැල් පන්සීය කළු ගලේ එරුණ සම්ප්‍රදායික කතාව',en:'Traditional 500 Carts in Dark Rock Account',ta:'பாரம்பரிய வண்டிகள் குறிப்பு'},
+  desc:{si:
+`බෞද්ධ සාහිත්‍යයේ හා සම්ප්‍රදායික කතාවල එන විස්තරයකට අනුව, බුදුරජාණන් වහන්සේගේ අධිෂ්ඨානයෙන් ගැල් පන්සීයක් කළු ගලේ එරුණ බවට සම්ප්‍රදායික කතා පුවතක් පවතී.
+• ළමයින් ඉගෙන ගැනීමේදී මෙය භෞතික විද්‍යාත්මක/ඓතිහාසික සිදුවීමකට වඩා බෞද්ධ සාහිත්‍යයේ හා ජනප්‍රවාදවල එන සම්ප්‍රදායික කතා පුවතක් ලෙස තේරුම් ගත යුතුය.
+• මෙහි කළු ගල් තලාවක් සහ ගැල් ආකෘති සංකේතාත්මකව නිර්මාණය කර ඇත.`}
+ },
+ {
+  x:-12,z:-650,tx:-7.5,tz:-642,kind:'pit',
+  name:{si:'දේවදත්ත පොළොව පලාගෙන ගිය බව කියන සම්ප්‍රදායික වළ',en:'Traditional Chasm Account',ta:'பாரம்பரிய பள்ளம்'},
+  desc:{si:
+`බෞද්ධ සාහිත්‍යයේ එන සම්ප්‍රදායික කතාවකට අනුව, සංඝ භේදය ඇති කළ දේවදත්ත තෙරුන් පොළොව පලාගෙන නිරයට ගිය බව සඳහන් වේ.
+• මෙහි පන්සලක් වෙනුවට භූමියට ගැඹුරට බැස ඇති විශාල වළක ආකෘතියක් නිර්මාණය කර ඇත. මෙය ඓතිහාසික ස්ථානයකට වඩා සාහිත්‍යමය/සම්ප්‍රදායික විස්තරයකි.`}
+ },
+ {
+  x:10,z:-720,tx:5.8,tz:-712,kind:'pillar',
+  name:{si:'විශාලා මහනුවර – ඓතිහාසික ස්මාරකය',en:'Vaishali',ta:'வைசாலி'},
+  desc:{si:
+`ලිච්ඡවී රජදරුවන්ගේ ප්‍රධාන නගරය වූ විශාලා මහනුවර බුදුරජාණන් වහන්සේ බොහෝ වාරයක් වැඩම කළ ඓතිහාසික භූමියකි.`}
+ },
+ {
+  x:-8,z:-790,tx:-3.8,tz:-782,kind:'grove',
+  name:{si:'සැවත් නුවර – ජේතවනාරාමය',en:'Shravasti – Jetavana',ta:'சிராவஸ்தி'},
+  desc:{si:
+`කොසොල් රාජධානියේ අගනුවර වූ සැවත් නුවර ජේතවනාරාමය බුදුරජාණන් වහන්සේ වැඩිම වස් කාලයක් වැඩ සිටි පූජනීය ස්ථානයයි.`}
+ },
+ {
+  x:-4,z:-860,tx:0.5,tz:-852,kind:'parinirvana',
+  name:{si:'කුෂිනගර් – පිරිනිවන් පෑ ස්ථානය',en:'Kushinagar – Parinirvana',ta:'குஷிநகர்'},
+  desc:{si:
+`ගෞතම බුදුරජාණන් වහන්සේ පිරිනිවන් පා වදාළ මල්ල රජදරුවන්ගේ සල් උයන පිහිටි භූමිය කුෂිනගර්හි පිහිටා ඇත.
+• "වයෝ ධම්මා සංඛාරා අප්පමාදේන සම්පාදේථ" යන අවසන් අනුශාසනාව සිහිපත් කරන සැතපෙන බුද්ධ ප්‍රතිමා වහන්සේ මෙහි ගෞරවයෙන් නිර්මාණය කර ඇත.`}
+ },
+ {
+  x:0,z:-975,tx:4.2,tz:-967,kind:'stupa',
+  name:{si:'රාමභාර් ස්තූපය – ආදාහන ස්ථානය',en:'Ramabhar Stupa',ta:'ராமாபார் தூபி'},
+  desc:{si:
+`කුෂිනගර් ආසන්නයේ පිහිටි රාමභාර් ස්තූපය බුදුරජාණන් වහන්සේගේ ශ්‍රී දේහය ආදාහනය කළ ස්ථානය ලෙස සම්ප්‍රදායෙන් හඳුනාගනී.
+• මල් ලෑල්ල මත මල් පූජා කර ගමන අවසන් කරන්න.`}
+ }
+];
+
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,3));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.22;
+$('game').appendChild(renderer.domElement);
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x162538);
+scene.fog=new THREE.FogExp2(0x162538,0.0034);
+
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,0.1,720);
+
+scene.add(new THREE.HemisphereLight(0xb2ceff,0x364524,1.15));
+const dirLight=new THREE.DirectionalLight(0xffe2b5,2.1);
+dirLight.position.set(-50,90,40);
+dirLight.castShadow=true;
+dirLight.shadow.mapSize.set(4096,4096);
+dirLight.shadow.camera.near=5;
+dirLight.shadow.camera.far=460;
+const sb=180;
+dirLight.shadow.camera.left=-sb;dirLight.shadow.camera.right=sb;
+dirLight.shadow.camera.top=sb;dirLight.shadow.camera.bottom=-sb;
+dirLight.shadow.bias=-0.0004;
+scene.add(dirLight);
+
+const mat=(c,r=0.82,m=0.05)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const pathMat=mat(0x9e8058,0.9);
+const brickMat=mat(0xa15335,0.86);
+const stoneMat=mat(0xcfc3a6,0.8);
+const rockMat=mat(0x69645e,0.92);
+const darkRockMat=mat(0x23252a,0.88);
+const darkPitMat=mat(0x171412,0.98);
+const whiteMat=mat(0xf2ece0,0.72);
+const woodMat=mat(0x6e4726,0.85);
+const goldMat=new THREE.MeshStandardMaterial({color:0xf5c242,roughness:0.24,metalness:0.86});
+const waterMat=new THREE.MeshStandardMaterial({color:0x1b687a,roughness:0.12,metalness:0.3,transparent:true,opacity:0.88});
+const barkMat=mat(0x4a3520,0.95);
+const leafMats=[mat(0x1f4d26,0.85),mat(0x285e2e,0.85),mat(0x346b33,0.85)];
+
+function addCircleCollider(x,z,r){colliders.push({type:'circle',x,z,r})}
+function addBoxCollider(x,z,hw,hd){colliders.push({type:'box',minX:x-hw,maxX:x+hw,minZ:z-hd,maxZ:z+hd})}
+
+const terrainGeo=new THREE.PlaneGeometry(460,1140,120,250);
+terrainGeo.rotateX(-Math.PI/2);
+const posAttr=terrainGeo.attributes.position;
+for(let i=0;i<posAttr.count;i++){
+  const vx=posAttr.getX(i);
+  const vz=posAttr.getZ(i)-490;
+  posAttr.setXYZ(i,vx,getTerrainHeight(vx,vz),vz);
+}
+terrainGeo.computeVertexNormals();
+const terrain=new THREE.Mesh(terrainGeo,mat(0x2d3f23,0.95));
+terrain.receiveShadow=true;
+scene.add(terrain);
+
+for(let i=0;i<=560;i++){
+  const pt=curve.getPoint(i/560);
+  const h=getTerrainHeight(pt.x,pt.z);
+  const slab=new THREE.Mesh(new THREE.CylinderGeometry(2.7,3.0,0.08,12),pathMat);
+  slab.position.set(pt.x,h+0.02,pt.z);
+  slab.receiveShadow=true;
+  scene.add(slab);
+}
+
+function createOfferingTable(x,z,label='මල් ලෑල්ල'){
+  const y=getTerrainHeight(x,z);
+  const g=new THREE.Group();
+  g.position.set(x,y,z);
+  for(const lx of [-0.75,0.75]){
+    for(const lz of [-0.42,0.42]){
+      const leg=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.85,0.14),woodMat);
+      leg.position.set(lx,0.425,lz);leg.castShadow=true;g.add(leg);
+    }
+  }
+  const top=new THREE.Mesh(new THREE.BoxGeometry(1.9,0.12,1.15),woodMat);
+  top.position.y=0.88;top.castShadow=true;top.receiveShadow=true;g.add(top);
+  const tray=new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.52,0.06,18),goldMat);
+  tray.position.y=0.96;tray.castShadow=true;g.add(tray);
+  const lampGlow=new THREE.PointLight(0xffb84d,2.2,8);
+  lampGlow.position.set(0,1.45,0);g.add(lampGlow);
+
+  const flowersGroup=new THREE.Group();
+  flowersGroup.position.y=1.01;
+  g.add(flowersGroup);
+
+  scene.add(g);
+  addBoxCollider(x,z,1.0,0.62);
+  offeringTables.push({x,z,flowersGroup,count:0,label});
+}
+
+function placeFlowerOnTable(table){
+  const idx=table.count++;
+  const angle=idx*1.1;
+  const rad=Math.min(0.32,0.06+(idx%5)*0.05);
+  const fl=new THREE.Group();
+  fl.position.set(Math.cos(angle)*rad,0,Math.sin(angle)*rad);
+  for(let i=0;i<6;i++){
+    const p=new THREE.Mesh(new THREE.SphereGeometry(0.08,8,6),new THREE.MeshStandardMaterial({color:i%2?0xfff7e2:0xffc6d9,emissive:0x332211}));
+    p.scale.set(1,0.38,0.6);
+    p.position.set(Math.cos(i*1.047)*0.08,0.03,Math.sin(i*1.047)*0.08);
+    fl.add(p);
+  }
+  table.flowersGroup.add(fl);
+}
+
+sites.forEach((s)=>{
+  const y=getTerrainHeight(s.x,s.z);
+  const court=new THREE.Mesh(new THREE.CylinderGeometry(13,13.5,0.12,32),stoneMat);
+  court.position.set(s.x,y+0.05,s.z);court.receiveShadow=true;scene.add(court);
+
+  if(s.kind==='pond'){
+    const pondB=new THREE.Mesh(new THREE.BoxGeometry(8.5,0.4,6.5),brickMat);
+    pondB.position.set(s.x-3,y+0.2,s.z-2);scene.add(pondB);
+    const water=new THREE.Mesh(new THREE.BoxGeometry(7.7,0.3,5.7),waterMat);
+    water.position.set(s.x-3,y+0.25,s.z-2);scene.add(water);
+    addBoxCollider(s.x-3,s.z-2,4.2,3.2);
+
+    const pillar=new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.62,8.5,16),stoneMat);
+    pillar.position.set(s.x+4.2,y+4.25,s.z-3);pillar.castShadow=true;scene.add(pillar);
+    addCircleCollider(s.x+4.2,s.z-3,0.8);
+  }else if(s.kind==='ruins'){
+    for(let k=0;k<4;k++){
+      const wall=new THREE.Mesh(new THREE.BoxGeometry(5.5-k*0.6,2.6-k*0.4,1.2),brickMat);
+      wall.position.set(s.x-4+k*2.2,y+1.3,s.z-4-k*0.5);wall.castShadow=true;scene.add(wall);
+      addBoxCollider(s.x-4+k*2.2,s.z-4-k*0.5,2.6,0.7);
+    }
+  }else if(s.kind==='bodhi'){
+    const tr=new THREE.Mesh(new THREE.CylinderGeometry(0.68,1.15,6.8,12),barkMat);
+    tr.position.set(s.x-2,y+3.4,s.z-3);tr.castShadow=true;scene.add(tr);
+    for(let i=0;i<10;i++){
+      const c=new THREE.Mesh(new THREE.IcosahedronGeometry(2.6,1),leafMats[i%3]);
+      c.position.set(s.x-2+Math.cos(i*0.63)*2.2,y+6.5+Math.sin(i)*0.7,s.z-3+Math.sin(i*0.63)*2.2);
+      c.scale.y=0.7;c.castShadow=true;scene.add(c);
+    }
+    const seat=new THREE.Mesh(new THREE.BoxGeometry(4.2,1.1,2.2),stoneMat);
+    seat.position.set(s.x-2,y+0.55,s.z-0.5);seat.castShadow=true;scene.add(seat);
+    addCircleCollider(s.x-2,s.z-2,2.4);
+  }else if(s.kind==='rock'){
+    const crag1=new THREE.Mesh(new THREE.DodecahedronGeometry(6.2,1),rockMat);
+    crag1.position.set(s.x-2,y+4.2,s.z-3);crag1.scale.set(1.25,0.95,1.1);crag1.castShadow=true;scene.add(crag1);
+    const crag2=new THREE.Mesh(new THREE.DodecahedronGeometry(3.4,1),rockMat);
+    crag2.position.set(s.x+4.2,y+2.2,s.z-1);crag2.castShadow=true;scene.add(crag2);
+    addCircleCollider(s.x-2,s.z-3,5.5);
+  }else if(s.kind==='carts_rock'){
+    const slab=new THREE.Mesh(new THREE.BoxGeometry(9.5,0.75,7.5),darkRockMat);
+    slab.position.set(s.x-1.5,y+0.35,s.z-2.5);slab.castShadow=true;slab.receiveShadow=true;scene.add(slab);
+    for(let c=0;c<4;c++){
+      const cart=new THREE.Group();
+      cart.position.set(s.x-4.2+c*2.0,y+0.68,s.z-3.5+(c%2)*1.6);
+      const bed=new THREE.Mesh(new THREE.BoxGeometry(1.3,0.35,0.85),woodMat);
+      bed.position.y=0.35;bed.castShadow=true;cart.add(bed);
+      for(const wx of [-0.4,0.4]){
+        for(const wz of [-0.46,0.46]){
+          const wheel=new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.28,0.08,12),woodMat);
+          wheel.rotation.x=Math.PI/2;wheel.position.set(wx,0.22,wz);cart.add(wheel);
+        }
+      }
+      scene.add(cart);
+    }
+    addBoxCollider(s.x-1.5,s.z-2.5,4.8,3.8);
+  }else if(s.kind==='pit'){
+    const rim=new THREE.Mesh(new THREE.RingGeometry(4.2,5.6,28),rockMat);
+    rim.rotation.x=-Math.PI/2;rim.position.set(s.x-2,y+0.12,s.z-2);scene.add(rim);
+    const chasm=new THREE.Mesh(new THREE.CylinderGeometry(4.2,2.6,3.2,28),darkPitMat);
+    chasm.position.set(s.x-2,y-1.3,s.z-2);scene.add(chasm);
+    addCircleCollider(s.x-2,s.z-2,4.8);
+  }else if(s.kind==='pillar'){
+    const plat=new THREE.Mesh(new THREE.CylinderGeometry(5.5,6.0,1.0,24),stoneMat);
+    plat.position.set(s.x-2,y+0.5,s.z-3);plat.castShadow=true;scene.add(plat);
+    const col=new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.55,7.2,16),stoneMat);
+    col.position.set(s.x-2,y+4.5,s.z-3);col.castShadow=true;scene.add(col);
+    addCircleCollider(s.x-2,s.z-3,5.2);
+  }else if(s.kind==='grove'){
+    for(let i=0;i<5;i++){
+      const tr=new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.55,5.2,10),barkMat);
+      const tx=s.x-5+i*2.4, tz=s.z-4-(i%2)*2;
+      tr.position.set(tx,y+2.6,tz);tr.castShadow=true;scene.add(tr);
+      const cr=new THREE.Mesh(new THREE.IcosahedronGeometry(2.1,1),leafMats[i%3]);
+      cr.position.set(tx,y+5.4,tz);cr.scale.y=0.72;cr.castShadow=true;scene.add(cr);
+      addCircleCollider(tx,tz,0.7);
+    }
+  }else if(s.kind==='parinirvana'){
+    const altar=new THREE.Mesh(new THREE.BoxGeometry(8.6,1.1,2.4),stoneMat);
+    altar.position.set(s.x-1,y+0.55,s.z-3.5);altar.castShadow=true;scene.add(altar);
+    const bodyG=new THREE.Mesh(new THREE.CapsuleGeometry(0.65,5.0,12,16),goldMat);
+    bodyG.rotation.z=Math.PI/2;bodyG.position.set(s.x-1.2,y+1.55,s.z-3.5);bodyG.castShadow=true;scene.add(bodyG);
+    const headG=new THREE.Mesh(new THREE.SphereGeometry(0.62,16,16),goldMat);
+    headG.position.set(s.x+1.6,y+1.7,s.z-3.5);scene.add(headG);
+    addBoxCollider(s.x-1,s.z-3.5,4.8,1.6);
+  }else{
+    const stBase=new THREE.Mesh(new THREE.CylinderGeometry(6.2,6.6,2.4,24),stoneMat);
+    stBase.position.set(s.x-2,y+1.2,s.z-3);stBase.castShadow=true;scene.add(stBase);
+    const dome=new THREE.Mesh(new THREE.SphereGeometry(5.2,24,16,0,Math.PI*2,0,Math.PI/2),brickMat);
+    dome.position.set(s.x-2,y+2.3,s.z-3);dome.castShadow=true;scene.add(dome);
+    const koth=new THREE.Mesh(new THREE.ConeGeometry(0.85,2.8,12),goldMat);
+    koth.position.set(s.x-2,y+8.7,s.z-3);scene.add(koth);
+    addCircleCollider(s.x-2,s.z-3,6.4);
+  }
+
+  createOfferingTable(s.tx,s.tz,s.name.si.split('–')[0].trim()+' මල් ලෑල්ල');
+});
+
+for(let z=12;z>-1010;z-=15){
+  for(const side of [-1,1]){
+    const x=side*(23+Math.random()*14);
+    const y=getTerrainHeight(x,z);
+    const g=new THREE.Group();g.position.set(x,y,z);
+    const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.24,0.4,4.4,8),barkMat);
+    trunk.position.y=2.2;trunk.castShadow=true;g.add(trunk);
+    for(let i=0;i<4;i++){
+      const cr=new THREE.Mesh(new THREE.IcosahedronGeometry(1.8+Math.random()*0.6,1),leafMats[i%3]);
+      cr.position.set((Math.random()-0.5)*1.8,4.4+Math.random()*1.5,(Math.random()-0.5)*1.8);
+      cr.scale.y=0.72;cr.castShadow=true;g.add(cr);
+    }
+    scene.add(g);
+    addCircleCollider(x,z,0.55);
+  }
+}
+
+const deerList=[];
+function addDeer(x,z){
+  const y=getTerrainHeight(x,z);
+  const g=new THREE.Group();
+  g.position.set(x,y,z);
+  const dMat=mat(0xb87a46,0.75);
+  const body=new THREE.Mesh(new THREE.CapsuleGeometry(0.25,0.82,8,12),dMat);
+  body.rotation.z=Math.PI/2;body.position.y=0.7;body.castShadow=true;g.add(body);
+  const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.15,0.45,8),dMat);
+  neck.position.set(0.42,0.98,0);neck.rotation.z=-0.4;g.add(neck);
+  const head=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.2,0.19),dMat);
+  head.position.set(0.6,1.2,0);g.add(head);
+  for(const lx of [-0.32,0.32]){
+    for(const lz of [-0.13,0.13]){
+      const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.035,0.6,6),dMat);
+      leg.position.set(lx,0.3,lz);g.add(leg);
+    }
+  }
+  scene.add(g);
+  deerList.push({group:g,vx:0,vz:0,fleeing:false,soundDone:false});
+}
+[[-22,-345],[-14,-352],[12,-362],[-24,-370],[12,-170],[-15,-435],[16,-705]].forEach(([x,z])=>addDeer(x,z));
+
+const flowersObj=[];
+function addFlower(x,z){
+  const y=getTerrainHeight(x,z);
+  const g=new THREE.Group();g.position.set(x,y+0.12,z);
+  const stem=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.04,0.35,6),mat(0x3a6e2e));
+  stem.position.y=0.18;g.add(stem);
+  for(let i=0;i<6;i++){
+    const p=new THREE.Mesh(new THREE.SphereGeometry(0.13,8,6),new THREE.MeshStandardMaterial({color:i%2?0xfff6dd:0xffd4e2,emissive:0x332211}));
+    p.scale.set(1,0.4,0.6);
+    p.position.set(Math.cos(i*1.047)*0.14,0.4,Math.sin(i*1.047)*0.14);
+    g.add(p);
+  }
+  scene.add(g);flowersObj.push(g);
+}
+for(let i=0;i<130;i++){
+  const pt=curve.getPoint(Math.random()*0.97+0.015);
+  addFlower(pt.x+(Math.random()-0.5)*5.5,pt.z+(Math.random()-0.5)*5.5);
+}
+
+function createHuman(clothColor=0xf7f4eb,bottomColor=0x274f82,skinColor=0x8d6145,isMonk=false){
+  const root=new THREE.Group();
+  const skinMat=mat(skinColor,0.65);
+  const clothMat=mat(clothColor,0.84);
+  const bottomMat=mat(bottomColor,0.84);
+
+  const leftLeg=new THREE.Mesh(new THREE.CapsuleGeometry(0.1,0.52,6,10),bottomMat);
+  leftLeg.position.set(-0.13,0.42,0);leftLeg.castShadow=true;root.add(leftLeg);
+  const rightLeg=new THREE.Mesh(new THREE.CapsuleGeometry(0.1,0.52,6,10),bottomMat);
+  rightLeg.position.set(0.13,0.42,0);rightLeg.castShadow=true;root.add(rightLeg);
+
+  const torso=new THREE.Mesh(new THREE.BoxGeometry(0.46,0.64,0.25),clothMat);
+  torso.position.set(0,1.08,0);torso.castShadow=true;root.add(torso);
+
+  const leftArm=new THREE.Mesh(new THREE.CapsuleGeometry(0.075,0.45,6,10),isMonk?clothMat:skinMat);
+  leftArm.position.set(-0.32,1.06,0);leftArm.castShadow=true;root.add(leftArm);
+  const rightArm=new THREE.Mesh(new THREE.CapsuleGeometry(0.075,0.45,6,10),isMonk?clothMat:skinMat);
+  rightArm.position.set(0.32,1.06,0);rightArm.castShadow=true;root.add(rightArm);
+
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.19,16,14),skinMat);
+  head.position.set(0,1.59,0);head.castShadow=true;root.add(head);
+
+  if(!isMonk){
+    const hair=new THREE.Mesh(new THREE.SphereGeometry(0.2,14,12,0,Math.PI*2,0,Math.PI*0.58),mat(0x1a1512,0.9));
+    hair.position.set(0,1.61,0.01);root.add(hair);
+  }
+  return {root,leftLeg,rightLeg,leftArm,rightArm};
+}
+
+const playerGroup=new THREE.Group();
+playerGroup.position.set(0,getTerrainHeight(0,10),10);
+scene.add(playerGroup);
+const humanChar=createHuman(0xf7f4eb,0x274f82,0x8d6145,false);
+playerGroup.add(humanChar.root);
+
+const lantern=new THREE.PointLight(0xffb444,4.2,15);
+lantern.position.set(0.4,1.6,-0.4);
+playerGroup.add(lantern);
+
+const npcs=[
+  {...createHuman(0xfaf7ef,0xfaf7ef,0x875a3e,false),x:-6,z:-72},
+  {...createHuman(0xc96414,0xc96414,0x8c5f42,true),x:13,z:-230},
+  {...createHuman(0xfaf7ef,0xfaf7ef,0x91664a,false),x:-15,z:-338},
+  {...createHuman(0xc96414,0xc96414,0x885b3f,true),x:11,z:-510},
+  {...createHuman(0xfaf7ef,0xfaf7ef,0x8a5e42,false),x:-3,z:-835}
+];
+npcs.forEach(n=>{
+  n.root.position.set(n.x,getTerrainHeight(n.x,n.z),n.z);
+  scene.add(n.root);
+  addCircleCollider(n.x,n.z,0.45);
+});
+
+new GLTFLoader().load('my_character.glb',gltf=>{
+  glbModel=gltf.scene;
+  glbModel.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true}});
+  playerGroup.remove(humanChar.root);
+  playerGroup.add(glbModel);
+},undefined,()=>{});
+
+function resolveCollisions(pos){
+  const pRadius=0.45;
+  for(const c of colliders){
+    if(c.type==='circle'){
+      const dx=pos.x-c.x, dz=pos.z-c.z;
+      const dist=Math.hypot(dx,dz);
+      const minD=c.r+pRadius;
+      if(dist<minD && dist>0.0001){
+        const push=(minD-dist)/dist;
+        pos.x+=dx*push; pos.z+=dz*push;
+      }
+    }else if(c.type==='box'){
+      const cx=Math.max(c.minX,Math.min(pos.x,c.maxX));
+      const cz=Math.max(c.minZ,Math.min(pos.z,c.maxZ));
+      const dx=pos.x-cx, dz=pos.z-cz;
+      const dist=Math.hypot(dx,dz);
+      if(dist<pRadius){
+        if(dist>0.0001){
+          const push=(pRadius-dist)/dist;
+          pos.x+=dx*push; pos.z+=dz*push;
+        }else{
+          pos.z=c.maxZ+pRadius;
+        }
+      }
+    }
+  }
+  pos.x=THREE.MathUtils.clamp(pos.x,-45,45);
+  pos.z=THREE.MathUtils.clamp(pos.z,-1015,18);
+  pos.y=getTerrainHeight(pos.x,pos.z);
+}
+
+let cameraYaw=0,camPitch=0.14,camDist=6.5,keys={};
+
+function openSite(i){
+  const s=sites[i];
+  $('infotitle').textContent=s.name[lang]||s.name.si;
+  $('infotext').textContent=s.desc[lang]||s.desc.si;
+  $('info').style.display='flex';
+  paused=true;
+  if(!visited.has(i)){
+    visited.add(i);
+    $('places').textContent=visited.size+'/'+sites.length;
+  }
+}
+
+function offerFlowerToNearestTable(){
+  if(paused || flowers<1)return;
+  let nearest=null, bestD=999;
+  for(const tb of offeringTables){
+    const d=Math.hypot(playerGroup.position.x-tb.x,playerGroup.position.z-tb.z);
+    if(d<bestD){bestD=d;nearest=tb;}
+  }
+  if(!nearest || bestD>6.2)return;
+  flowers--;
+  $('flowers').textContent=flowers;
+  placeFlowerOnTable(nearest);
+  pickAnim=0.45;
+  playTone(620,820,0.28,'sine',0.06);
+}
+
+function interactManual(){
+  if(paused)return;
+  let closest=0,minD=999;
+  sites.forEach((s,i)=>{
+    const d=Math.hypot(playerGroup.position.x-s.x,playerGroup.position.z-s.z);
+    if(d<minD){minD=d;closest=i;}
+  });
+  if(minD<22)openSite(closest);
+}
+
+function openEndSummary(){
+  paused=true;
+  $('endPlayerLine').textContent=`වන්දනාකරු: ${player} · විස්තර බැලූ ස්ථාන: ${visited.size}/${sites.length} · ඉතිරි මල්: ${flowers}`;
+  $('endSummaryList').innerHTML=sites.map(s=>`
+    <div class="summary-item">
+      <b>${s.name.si}</b>
+      <span>${(s.desc.si||'').replace(/\n+/g,' ')}</span>
+    </div>
+  `).join('');
+  $('endbox').style.display='flex';
+}
+
+function drawMap(){
+  const ctx=$('mapcanvas').getContext('2d');
+  ctx.clearRect(0,0,600,300);
+  ctx.fillStyle='#e4d5af';ctx.fillRect(0,0,600,300);
+  ctx.strokeStyle='#8c734b';ctx.lineWidth=6;ctx.beginPath();
+  for(let i=0;i<=120;i++){
+    const pt=curve.getPoint(i/120);
+    const mx=300+pt.x*6.5, my=284+pt.z*0.268;
+    if(i===0)ctx.moveTo(mx,my);else ctx.lineTo(mx,my);
+  }
+  ctx.stroke();
+  sites.forEach((s,i)=>{
+    const mx=300+s.x*6.5, my=284+s.z*0.268;
+    ctx.fillStyle=visited.has(i)?'#1f7a46':'#a64d24';
+    ctx.beginPath();ctx.arc(mx,my,6,0,Math.PI*2);ctx.fill();
+  });
+  const px=300+playerGroup.position.x*6.5, py=284+playerGroup.position.z*0.268;
+  ctx.fillStyle='#d12323';ctx.beginPath();ctx.arc(px,py,6.5,0,Math.PI*2);ctx.fill();
+  $('mapdesc').textContent='රතු: ඔබ · කොළ: විස්තර බැලූ ස්ථාන · නිර්මාණය: DULAKSHA';
+}
+
+function checkGuestCode(){
+  const raw=($('guestcode').value||'').trim().toLowerCase();
+  const matchedName=specialGuests[raw];
+  if(matchedName){
+    $('specialWelcome').textContent=`ආයුබෝවන් ${matchedName}, ඔබ දුලක්ෂගේ විශේෂ අමුත්තන්ගේ ලැයිස්තුවෙහි සඳහන් වෙනවා. ඔබට සුබ පැතුම්!`;
+    $('specialWelcome').style.display='block';
+    if(!($('player').value||'').trim()){
+      $('player').value=matchedName;
+    }
+    playTone(580,820,0.25,'sine',0.06);
+  }else{
+    $('specialWelcome').style.display='none';
+  }
+}
+
+$('guestcode').addEventListener('keydown',e=>{
+  if(e.key==='Enter'){
+    e.preventDefault();
+    checkGuestCode();
+  }
+});
+$('guestcode').addEventListener('input',checkGuestCode);
+
+$('toStep2').onclick=()=>{$('step1').style.display='none';$('step2').style.display='block'};
+$('backToStep1').onclick=()=>{$('step2').style.display='none';$('step1').style.display='block'};
+$('toStep3').onclick=()=>{$('step2').style.display='none';$('step3').style.display='block'};
+$('backToStep2').onclick=()=>{$('step3').style.display='none';$('step2').style.display='block'};
+
+$('soundbtn').onclick=()=>{soundOn=!soundOn;$('soundbtn').textContent=soundOn?'🔊':'🔇'};
+$('mapbtn').onclick=()=>{drawMap();$('mapbox').style.display='flex';paused=true};
+$('closemap').onclick=()=>{$('mapbox').style.display='none';paused=false};
+$('finishbtn').onclick=openEndSummary;
+$('closeEnd').onclick=()=>{$('endbox').style.display='none';paused=false};
+$('restartGame').onclick=()=>location.reload();
+$('pausebtn').onclick=()=>{$('pausebox').style.display='flex';paused=true};
+$('resume').onclick=()=>{$('pausebox').style.display='none';paused=false};
+$('closeinfo').onclick=()=>{$('info').style.display='none';paused=false};
+$('offer').onclick=offerFlowerToNearestTable;
+$('interact').onclick=interactManual;
+$('run').onpointerdown=()=>running=true;$('run').onpointerup=()=>running=false;$('run').onpointercancel=()=>running=false;
+$('lang').onchange=e=>{lang=e.target.value;$('missionTitle').textContent=dict[lang].title;$('missionSub').textContent=dict[lang].sub;$('interact').textContent=dict[lang].talk;$('offer').textContent=dict[lang].offer;$('run').textContent=dict[lang].run;$('maptitle').textContent=dict[lang].map};
+$('start').onclick=()=>{
+  ensureAudio();
+  checkGuestCode();
+  player=$('player').value.trim()||'Pilgrim';
+  lang=$('lang').value;$('lang').dispatchEvent(new Event('change'));
+  $('intro').style.display='none';paused=false;
+  playTone(540,720,0.25,'sine',0.06);
+};
+
+const dict={
+ si:{title:'දඹදිව මහා වන්දනා ගමන',sub:'දිගු මාර්ගය ඔස්සේ ගොස් සියලු ස්ථාන හා මල් ලෑලි ගවේෂණය කරන්න',talk:'විස්තර',offer:'මල්',run:'දුවන්න',map:'වන්දනා සිතියම'},
+ en:{title:'Grand Pilgrimage',sub:'Explore all sacred sites and offering tables',talk:'Info',offer:'Offer',run:'Run',map:'Pilgrim Map'},
+ ta:{title:'புனித யாத்திரை',sub:'புனித தலங்களையும் மலர் மேசைகளையும் ஆராயுங்கள்',talk:'விவரம்',offer:'மலர்',run:'ஓடு',map:'வரைபடம்'}
+};
+
+const stick=$('stick'),knob=$('knob');let stickOn=false;
+stick.onpointerdown=e=>{stickOn=true;stick.setPointerCapture(e.pointerId);moveStick(e)};
+stick.onpointermove=e=>{if(stickOn)moveStick(e)};
+stick.onpointerup=stick.onpointercancel=()=>{stickOn=false;move={x:0,y:0};knob.style.transform='translate(0,0)'};
+function moveStick(e){
+  const r=stick.getBoundingClientRect();
+  const dx=e.clientX-(r.left+r.width/2), dy=e.clientY-(r.top+r.height/2);
+  const len=Math.hypot(dx,dy), m=Math.min(42,len);
+  const x=len?dx/len*m:0, y=len?dy/len*m:0;
+  knob.style.transform=`translate(${x}px,${y}px)`;
+  move={x:x/42,y:y/42};
+}
+
+let swipe=false,lastX=0,lastY=0;
+renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientY<innerHeight-180){swipe=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)}});
+renderer.domElement.addEventListener('pointermove',e=>{if(swipe){cameraYaw-=(e.clientX-lastX)*0.006;camPitch=Math.max(-0.1,Math.min(0.6,camPitch+(e.clientY-lastY)*0.003));lastX=e.clientX;lastY=e.clientY}});
+renderer.domElement.addEventListener('pointerup',()=>swipe=false);
+renderer.domElement.addEventListener('pointercancel',()=>swipe=false);
+
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='Shift')running=true;if(e.key.toLowerCase()==='e')interactManual();if(e.key.toLowerCase()==='f')offerFlowerToNearestTable();if(e.key.toLowerCase()==='m')$('mapbtn').click()});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key==='Shift')running=false});
+
+function update(dt){
+  if(pickAnim>0)pickAnim=Math.max(0,pickAnim-dt);
+
+  for(const d of deerList){
+    const dx=d.group.position.x-playerGroup.position.x;
+    const dz=d.group.position.z-playerGroup.position.z;
+    const dist=Math.hypot(dx,dz);
+    if(!paused && dist<11.0 && dist>0.01){
+      if(!d.soundDone){
+        d.soundDone=true;
+        playTone(460,290,0.3,'triangle',0.04);
+      }
+      d.vx=(dx/dist)*9.0;
+      d.vz=(dz/dist)*9.0;
+      d.fleeing=true;
+    }else if(d.fleeing){
+      d.vx*=0.94;d.vz*=0.94;
+      if(Math.hypot(d.vx,d.vz)<0.2)d.fleeing=false;
+    }
+    if(d.fleeing){
+      d.group.position.x=THREE.MathUtils.clamp(d.group.position.x+d.vx*dt,-55,55);
+      d.group.position.z=THREE.MathUtils.clamp(d.group.position.z+d.vz*dt,-1015,18);
+      d.group.position.y=getTerrainHeight(d.group.position.x,d.group.position.z);
+      d.group.rotation.y=Math.atan2(-d.vz,d.vx);
+    }
+  }
+
+  if(!paused){
+    const f=-move.y+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);
+    const side=move.x+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
+    const speed=running?9.5:4.5;
+    const forward=new THREE.Vector3(-Math.sin(cameraYaw),0,-Math.cos(cameraYaw));
+    const right=new THREE.Vector3(Math.cos(cameraYaw),0,-Math.sin(cameraYaw));
+    const v=forward.multiplyScalar(f).add(right.multiplyScalar(side));
+    if(v.length()>1)v.normalize();
+    playerGroup.position.addScaledVector(v,speed*dt);
+    resolveCollisions(playerGroup.position);
+
+    const bend=pickAnim>0?Math.sin((1-pickAnim/0.45)*Math.PI)*0.65:0;
+    if(v.length()>0.05){
+      playerGroup.rotation.y=Math.atan2(-v.x,-v.z);
+      walkTime+=dt*(running?14:8);
+      if(!glbModel){
+        humanChar.leftLeg.rotation.x=Math.sin(walkTime)*0.55;
+        humanChar.rightLeg.rotation.x=-Math.sin(walkTime)*0.55;
+        humanChar.leftArm.rotation.x=-Math.sin(walkTime)*0.45-bend*0.7;
+        humanChar.rightArm.rotation.x=Math.sin(walkTime)*0.45-bend*0.7;
+        humanChar.root.rotation.x=bend;
+        humanChar.root.position.y=Math.abs(Math.sin(walkTime))*0.06-bend*0.25;
+      }else{
+        glbModel.rotation.x=bend;
+        glbModel.position.y=Math.abs(Math.sin(walkTime))*0.05-bend*0.2;
+      }
+    }else if(!glbModel){
+      humanChar.leftLeg.rotation.x=0;humanChar.rightLeg.rotation.x=0;
+      humanChar.leftArm.rotation.x=-bend*0.8;humanChar.rightArm.rotation.x=-bend*0.8;
+      humanChar.root.rotation.x=bend;
+      humanChar.root.position.y=-bend*0.25;
+    }
+
+    for(let i=flowersObj.length-1;i>=0;i--){
+      if(flowersObj[i].position.distanceTo(playerGroup.position)<1.75){
+        scene.remove(flowersObj[i]);flowersObj.splice(i,1);flowers++;
+        $('flowers').textContent=flowers;
+        pickAnim=0.45;
+        playTone(720,920,0.18,'sine',0.05);
+      }
+    }
+
+    sites.forEach((s,i)=>{
+      const d=Math.hypot(playerGroup.position.x-s.x,playerGroup.position.z-s.z);
+      if(d<12.5 && !autoShown.has(i)){
+        autoShown.add(i);
+        openSite(i);
+      }
+    });
+
+    if(playerGroup.position.z<-965 && !$('endbox').dataset.opened){
+      $('endbox').dataset.opened='1';
+      openEndSummary();
+    }
+  }
+
+  const target=new THREE.Vector3(
+    playerGroup.position.x+Math.sin(cameraYaw)*camDist,
+    playerGroup.position.y+2.7+camPitch*5.2,
+    playerGroup.position.z+Math.cos(cameraYaw)*camDist
+  );
+  camera.position.lerp(target,0.14);
+  camera.lookAt(playerGroup.position.x,playerGroup.position.y+1.45,playerGroup.position.z);
+}
+
+let prev=performance.now();
+function loop(now){
+  requestAnimationFrame(loop);
+  const dt=Math.min(0.04,(now-prev)/1000);prev=now;
+  update(dt);renderer.render(scene,camera);
+}
+requestAnimationFrame(loop);
+addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+});
+</script>
+</body>
+</html>
